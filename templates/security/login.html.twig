@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gorillias-blue/10 to-gorillias-pink/10">
+    <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-gorillias shadow-xl">
+        <div>
+            <h1 class="text-center text-4xl font-bold">
+                <span class="text-gorillias-blue">Franchise</span>
+                <span class="text-gorillias-pink">Finder</span>
+            </h1>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                L'IA pour libérer le business
+            </p>
+        </div>
+
+        {% if error %}
+            <div class="rounded-gorillias-sm bg-red-50 p-4">
+                <div class="text-sm text-red-800">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="post" class="mt-8 space-y-6">
+            <div class="space-y-4">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">
+                        Email
+                    </label>
+                    <input type="email"
+                           name="_username"
+                           id="username"
+                           value="{{ last_username }}"
+                           required
+                           autofocus
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-gorillias-sm shadow-sm focus:outline-none focus:ring-gorillias-blue focus:border-gorillias-blue">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">
+                        Mot de passe
+                    </label>
+                    <input type="password"
+                           name="_password"
+                           id="password"
+                           required
+                           class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-gorillias-sm shadow-sm focus:outline-none focus:ring-gorillias-blue focus:border-gorillias-blue">
+                </div>
+            </div>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <div>
+                <button type="submit"
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-gorillias-sm shadow-sm text-sm font-medium text-white bg-gorillias-blue hover:bg-gorillias-blue/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gorillias-blue transition-colors">
+                    Se connecter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

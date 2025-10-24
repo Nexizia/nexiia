@@ -1,0 +1,188 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ profile.fullName }}{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-900">{{ profile.fullName }}</h1>
+        <a href="{{ path('app_profile_index') }}"
+           class="text-gorillias-blue hover:underline">
+            ← Retour à la liste
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Profile Info -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Détails principaux -->
+            <div class="bg-white rounded-gorillias shadow p-6">
+                <div class="flex items-start justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">{{ profile.fullName }}</h2>
+                        <p class="text-gray-600">{{ profile.poste }}</p>
+                    </div>
+                    <span class="px-4 py-2 text-lg font-semibold rounded-full text-white {{ profile.scoreBadgeColor }}">
+                        {{ profile.score }}/100
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <div class="text-sm text-gray-500">Entreprise</div>
+                        <div class="font-medium">{{ profile.entreprise }}</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-500">Localisation</div>
+                        <div class="font-medium">{{ profile.localisation }}</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-500">Expérience</div>
+                        <div class="font-medium">{{ profile.experience }} ans</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-500">Secteur</div>
+                        <div class="font-medium">{{ profile.secteur }}</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-500">Budget estimé</div>
+                        <div class="font-medium">{{ profile.budget|number_format(0, ',', ' ') }} €</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-500">Email</div>
+                        <div class="font-medium">{{ profile.email }}</div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-200">
+                    <div class="text-sm text-gray-500 mb-2">Action suggérée</div>
+                    <div class="text-lg font-semibold text-gorillias-pink">
+                        {{ profile.suggestedAction }}
+                    </div>
+                </div>
+
+                <div class="mt-6 flex space-x-4">
+                    {% if profile.email %}
+                    <button onclick="navigator.clipboard.writeText('{{ profile.email }}')"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-gorillias-sm hover:bg-gray-300 transition-colors">
+                        Copier email
+                    </button>
+                    {% endif %}
+                    {% if profile.linkedinUrl %}
+                    <a href="{{ profile.linkedinUrl }}"
+                       target="_blank"
+                       class="px-4 py-2 bg-gorillias-blue text-white rounded-gorillias-sm hover:bg-gorillias-blue/90 transition-colors">
+                        Ouvrir LinkedIn
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Interactions -->
+            <div class="bg-white rounded-gorillias shadow p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-semibold">Historique des interactions</h3>
+                    <a href="{{ path('app_profile_add_interaction', {id: profile.id}) }}"
+                       class="px-4 py-2 bg-gorillias-pink text-white rounded-gorillias-sm hover:bg-gorillias-pink/90 transition-colors text-sm">
+                        + Ajouter
+                    </a>
+                </div>
+
+                <div class="space-y-4">
+                    {% for interaction in interactions %}
+                    <div class="border-l-4 border-gorillias-blue pl-4">
+                        <div class="flex items-center space-x-2 mb-1">
+                            <span class="font-semibold">{{ interaction.typeLabel }}</span>
+                            <span class="text-sm text-gray-500">
+                                {{ interaction.createdAt|date('d/m/Y à H:i') }}
+                            </span>
+                            <span class="text-sm text-gray-500">
+                                par {{ interaction.createdBy.fullName }}
+                            </span>
+                        </div>
+                        <div class="text-gray-700">{{ interaction.contenu }}</div>
+                        {% if interaction.resultat %}
+                        <div class="text-sm text-gray-500 mt-1">
+                            Résultat: {{ interaction.resultat }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-gray-500 py-4">
+                        Aucune interaction enregistrée
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+
+            <!-- Statut -->
+            <div class="bg-white rounded-gorillias shadow p-6">
+                <h3 class="text-lg font-semibold mb-4">Statut</h3>
+
+                <form method="post" action="{{ path('app_profile_update_status', {id: profile.id}) }}">
+                    <select name="status"
+                            onchange="this.form.submit()"
+                            class="w-full border border-gray-300 rounded-gorillias-sm px-4 py-2">
+                        <option value="nouveau" {% if profile.status == 'nouveau' %}selected{% endif %}>Nouveau</option>
+                        <option value="contacte" {% if profile.status == 'contacte' %}selected{% endif %}>Contacté</option>
+                        <option value="engage" {% if profile.status == 'engage' %}selected{% endif %}>Engagé</option>
+                        <option value="qualifie" {% if profile.status == 'qualifie' %}selected{% endif %}>Qualifié</option>
+                        <option value="rejete" {% if profile.status == 'rejete' %}selected{% endif %}>Rejeté</option>
+                    </select>
+                </form>
+
+                {% if profile.lastContactDate %}
+                <div class="mt-4 text-sm text-gray-500">
+                    Dernier contact: {{ profile.lastContactDate|date('d/m/Y') }}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Détails du score -->
+            <div class="bg-white rounded-gorillias shadow p-6">
+                <h3 class="text-lg font-semibold mb-4">Détails du score</h3>
+
+                {% if profile.scoringDetails %}
+                <div class="space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-sm">Expérience</span>
+                        <span class="font-semibold {% if profile.scoringDetails.experience > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if profile.scoringDetails.experience > 0 %}+{% endif %}{{ profile.scoringDetails.experience }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm">Budget</span>
+                        <span class="font-semibold {% if profile.scoringDetails.budget > 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if profile.scoringDetails.budget > 0 %}+{% endif %}{{ profile.scoringDetails.budget }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm">Secteur</span>
+                        <span class="font-semibold {% if profile.scoringDetails.secteur > 0 %}text-green-600{% else %}text-gray-600{% endif %}">
+                            {% if profile.scoringDetails.secteur > 0 %}+{% endif %}{{ profile.scoringDetails.secteur }}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm">Localisation</span>
+                        <span class="font-semibold {% if profile.scoringDetails.localisation > 0 %}text-green-600{% else %}text-gray-600{% endif %}">
+                            {% if profile.scoringDetails.localisation > 0 %}+{% endif %}{{ profile.scoringDetails.localisation }}
+                        </span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

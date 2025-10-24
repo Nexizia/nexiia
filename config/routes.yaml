@@ -1,0 +1,11 @@
+# config/routes.yaml
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+
+# Webpack Encore routes
+_encore:
+    resource: '@WebpackEncoreBundle/Resources/config/routes.xml'
+    prefix: /_encore

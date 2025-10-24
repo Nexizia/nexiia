@@ -1,213 +1,305 @@
-# VirtuFutura 🌟
+# Franchise Finder
 
-**An AI-Powered Philosophical Assistant for Personal Growth**
+**L'IA pour libérer le business**
 
-VirtuFutura is a comprehensive web application that helps users achieve "the good life" through the discovery and practical application of philosophy in their daily lives.
+Application de détection et qualification de franchisés potentiels via une analyse automatisée basée sur l'IA.
 
-## 🎯 Vision
+[![Symfony](https://img.shields.io/badge/Symfony-7.0-black)](https://symfony.com/)
+[![PHP](https://img.shields.io/badge/PHP-8.3-blue)](https://www.php.net/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)](https://www.postgresql.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-CSS-38B2AC)](https://tailwindcss.com/)
 
-VirtuFutura addresses contemporary challenges (social tensions, cultural disconnection, modern loneliness) by providing individuals with a tool to:
+## 🎯 Objectifs
 
-- Better understand the world through philosophy
-- Understand their emotions through universal patterns
-- Achieve self-mastery and a fulfilling life
-- Connect with a community of awakened individuals
+Franchise Finder permet aux franchiseurs de :
 
-## 🏗️ Technology Stack
+- **Automatiser** la détection de profils de franchisés potentiels
+- **Qualifier** automatiquement les candidats selon des critères métier
+- **Réduire de 70%** le temps de prospection
+- **Augmenter** le taux de conversion avec des leads ultra-qualifiés
+- **Obtenir** des recommandations d'actions contextuelles
 
-### Frontend
-- **Framework:** React 18+ with TypeScript
-- **Styling:** Tailwind CSS
-- **State Management:** Zustand
-- **Routing:** React Router v6
-- **UI Components:** shadcn/ui
-- **Build Tool:** Vite
-- **Icons:** Lucide React
-- **Animations:** Framer Motion
+## ✨ Fonctionnalités
 
-### Backend
-- **Runtime:** Node.js with Express.js
-- **Database:** PostgreSQL with Prisma ORM
-- **Authentication:** JWT + bcrypt
-- **AI Integration:** Anthropic Claude API
-- **Real-time:** Socket.io
+### Phase 1 (MVP) - Inclus
 
-### Testing & Quality
-- **Testing:** Vitest + React Testing Library
-- **Linting:** ESLint + Prettier
-- **Validation:** Zod
+- ✅ Configuration des critères de recherche via upload de documents (PDF/CSV)
+- ✅ Extraction automatique des critères par IA (Claude Sonnet 4)
+- ✅ Scoring et qualification automatique des profils (algorithme avancé)
+- ✅ Affichage et gestion des profils détectés
+- ✅ Dashboard analytique avec KPIs temps réel
+- ✅ Suggestions d'actions de contact personnalisées
+- ✅ Historique des interactions
+- ✅ Export CSV/JSON des données
 
-## 📐 Project Structure
+### Phase 2 (Roadmap)
+
+- 🔲 Scraping LinkedIn en temps réel (API officielle)
+- 🔲 Envoi automatique des emails/messages
+- 🔲 Intégration CRM externe (Salesforce, HubSpot)
+- 🔲 Notifications temps réel
+- 🔲 Templates d'emails personnalisables
+
+## 🏗️ Architecture Technique
+
+### Stack
+
+**Backend:**
+- **Symfony 7.x** - Framework PHP moderne
+- **PHP 8.3+** - Dernière version LTS
+- **PostgreSQL 16** - Base de données relationnelle
+- **Doctrine ORM** - Mapping objet-relationnel
+- **API Platform 3.x** - API REST automatique
+
+**IA & Machine Learning:**
+- **Anthropic Claude API** (Sonnet 4) - Analyse de documents
+- **Algorithme de scoring propriétaire** - Qualification des profils
+- **PDF Parser** (smalot/pdfparser) - Extraction de texte
+
+**Frontend:**
+- **Twig** - Templating server-side
+- **Stimulus.js** - Framework JavaScript léger
+- **Tailwind CSS** - Utility-first CSS
+- **Chart.js** - Visualisations de données
+
+**Infrastructure:**
+- **Docker & Docker Compose** - Containerisation
+- **Redis** - Cache et sessions
+- **RabbitMQ** - Queue de messages asynchrones
+- **Nginx** - Serveur web
+
+## 📋 Prérequis
+
+- **Docker** 20.10+ et **Docker Compose** 2.0+
+- **Compte Anthropic** avec clé API ([obtenir ici](https://console.anthropic.com/))
+- **Git** pour cloner le projet
+- 4 GB RAM minimum (8 GB recommandé)
+- 10 GB d'espace disque
+
+## 🚀 Installation Rapide
+
+```bash
+# 1. Cloner le projet
+git clone <repository-url> franchise-finder
+cd franchise-finder
+
+# 2. Copier le fichier d'environnement
+cp .env.example .env
+
+# 3. Configurer la clé API Anthropic dans .env
+# Éditer .env et ajouter votre clé:
+# ANTHROPIC_API_KEY=sk-ant-api03-votre-cle-ici
+
+# 4. Démarrer les containers Docker
+docker-compose up -d
+
+# 5. Installer les dépendances PHP
+docker-compose exec php composer install
+
+# 6. Créer la base de données
+docker-compose exec php php bin/console doctrine:database:create
+docker-compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+
+# 7. Charger les données de démo (500+ profils simulés)
+docker-compose exec php php bin/console doctrine:fixtures:load --no-interaction
+
+# 8. Installer les dépendances JavaScript (optionnel)
+docker-compose exec php npm install
+docker-compose exec php npm run build
+```
+
+**L'application est prête !** 🎉
+
+Accédez à : **http://localhost:8000**
+
+### Compte de démo
+
+- **Email:** demo@gorillias.com
+- **Mot de passe:** demo123
+
+## 📖 Guide d'Utilisation
+
+### 1. Créer une Configuration
+
+1. Cliquez sur **"Configurations"** dans le menu
+2. Cliquez sur **"Nouvelle configuration"**
+3. Uploadez un PDF ou CSV décrivant votre profil de franchisé idéal
+4. L'IA analyse automatiquement le document (30 secondes environ)
+5. Vérifiez et modifiez les critères extraits si nécessaire
+
+### 2. Lancer une Recherche
+
+1. Une fois la configuration terminée, cliquez sur **"Lancer la recherche"**
+2. L'application recherche dans la base de profils simulés (Phase 1)
+3. Les profils sont automatiquement scorés et qualifiés
+4. Consultez les résultats dans la page **"Profils"**
+
+### 3. Gérer les Profils
+
+- **Filtrer** par statut, score, secteur, localisation
+- **Trier** par score, date, nom
+- **Voir les détails** d'un profil
+- **Changer le statut** : Nouveau → Contacté → Engagé → Qualifié
+- **Ajouter des interactions** (emails, appels, notes, réunions)
+- **Exporter** en CSV pour utilisation externe
+
+### 4. Analyser les Performances
+
+Le **Dashboard** affiche :
+
+- **KPIs temps réel** : Total profils, nouveaux, contactés, engagés, qualifiés
+- **Score moyen** des profils
+- **Taux de conversion** à chaque étape du funnel
+- **Répartition par secteur** (graphique)
+- **Funnel de conversion** (graphique)
+- **Top 10 profils** par score
+
+## 🔧 Configuration Avancée
+
+### Variables d'Environnement
+
+Éditez le fichier `.env` :
+
+```env
+# Base de données
+DATABASE_URL=postgresql://franchise:franchise_password@postgres:5432/franchise_finder
+
+# IA - Anthropic Claude
+ANTHROPIC_API_KEY=sk-ant-api03-votre-cle-ici
+ANTHROPIC_MODEL=claude-sonnet-4-20250514
+
+# Messages asynchrones
+MESSENGER_TRANSPORT_DSN=amqp://rabbitmq:rabbitmq@rabbitmq:5672/%2f/messages
+
+# Cache
+REDIS_URL=redis://redis:6379
+
+# Application
+APP_ENV=prod
+APP_SECRET=CHANGEZ_CETTE_VALEUR_EN_PRODUCTION
+```
+
+### Algorithme de Scoring
+
+Le score (0-100) est calculé selon :
 
 ```
-virtufutura/
-├── client/                  # Frontend React application
-│   ├── src/
-│   │   ├── components/      # Reusable components
-│   │   ├── pages/           # Main pages
-│   │   ├── hooks/           # Custom React hooks
-│   │   ├── services/        # API calls
-│   │   ├── store/           # State management
-│   │   ├── types/           # TypeScript types
-│   │   └── utils/           # Utilities
-│   └── public/
-├── server/                  # Backend Node.js application
-│   ├── src/
-│   │   ├── controllers/     # Business logic
-│   │   ├── routes/          # API routes
-│   │   ├── middleware/      # Middlewares
-│   │   ├── services/        # Services (AI, email, etc.)
-│   │   └── utils/           # Utilities
-│   └── prisma/
-│       └── schema.prisma    # Database schema
-└── README.md
+Score base = 50
+
++ Expérience match (max +20)
+  - Si expérience >= minimum : +10 points
+  - Bonus : +2 points par année au-dessus (max +10)
+
++ Budget match (max +15)
+  - Si budget >= minimum : +10 points
+  - Bonus proportionnel (max +5)
+
++ Secteur match (max +20)
+  - Correspondance exacte : +20 points
+  - Secteur connexe : +10 points
+
++ Localisation match (max +15)
+  - Même ville : +15 points
+  - Même région : +10 points
+  - Même pays : +5 points
 ```
 
-## 🚀 Getting Started
+### Actions Suggérées
 
-### Prerequisites
+Selon le score :
 
-- Node.js 18+
-- PostgreSQL 14+
-- npm or yarn
+- **85-100** : Appel téléphonique prioritaire
+- **75-84** : Message LinkedIn personnalisé
+- **60-74** : Email de présentation
+- **< 60** : Suivi différé
 
-### Installation
+## 🧪 Tests
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd nexiia
-   ```
+```bash
+# Tests unitaires
+docker-compose exec php php bin/phpunit
 
-2. **Install backend dependencies**
-   ```bash
-   cd server
-   npm install
-   ```
+# Tests fonctionnels
+docker-compose exec php php bin/phpunit --testsuite functional
 
-3. **Setup database**
-   ```bash
-   # Create .env file with your database URL
-   echo "DATABASE_URL=postgresql://user:password@localhost:5432/virtufutura" > .env
-   echo "JWT_SECRET=your-secret-key" >> .env
-   echo "ANTHROPIC_API_KEY=your-anthropic-api-key" >> .env
+# Couverture de code
+docker-compose exec php php bin/phpunit --coverage-html var/coverage
+```
 
-   # Run migrations
-   npx prisma migrate dev
-   npx prisma generate
-   ```
+## 📊 Performance
 
-4. **Install frontend dependencies**
-   ```bash
-   cd ../client
-   npm install
-   ```
+### Objectifs
 
-5. **Start development servers**
-   ```bash
-   # Terminal 1 - Backend
-   cd server
-   npm run dev
+- ✅ Temps de réponse page < 200ms (95e percentile)
+- ✅ Analyse de document < 30s
+- ✅ Calcul de 100 scores < 5s
+- ✅ Génération dashboard < 1s
 
-   # Terminal 2 - Frontend
-   cd client
-   npm run dev
-   ```
+### Optimisations
 
-## 📱 Key Features
+- **Cache Redis** pour résultats de recherche (TTL 1h), scores (24h), stats (15min)
+- **Index PostgreSQL** sur score, status, secteur, localisation
+- **Pagination** systématique (20 profils/page)
+- **Lazy loading** des relations Doctrine
+- **Messages asynchrones** pour tâches longues (analyse IA, scoring)
 
-### Core Features (MVP)
-- ✅ User authentication and onboarding
-- ✅ Philosophical alignment assessment
-- ✅ Personalized learning paths
-- ✅ AI philosophical assistant (Claude integration)
-- ✅ Progress tracking dashboard
-- ✅ Reflection journal
+## 🔒 Sécurité
 
-### Community Features
-- 👥 User connections and messaging
-- 📝 Content sharing (posts, articles)
-- 💬 Discussion forums
-- 📚 Study groups
-- 🎯 Community challenges
-- 🌍 International exchanges
-- 👨‍🏫 Mentorship system
+- ✅ Authentification avec sessions sécurisées
+- ✅ Protection CSRF sur tous les formulaires
+- ✅ Validation des entrées utilisateur
+- ✅ Limitation taille fichiers (10MB PDF, 5MB CSV)
+- ✅ Clés API en variables d'environnement
+- ✅ HTTPS obligatoire en production
+- ✅ Rate limiting (10 analyses/heure par user)
 
-### Tools & Resources
-- 📖 Reflection journal
-- 💭 Quote library
-- 🧘 Meditation guides
-- 🎨 Creativity challenges
-- 📊 Habit tracking
-- 📚 Reading recommendations
+## 🐛 Dépannage
 
-## 🎨 Design Principles
+### L'analyse de document échoue
 
-1. **Elegant Minimalism:** Clean interface, content-focused
-2. **Accessibility:** High contrast, keyboard navigation, ARIA labels
-3. **Responsive:** Mobile-first approach
-4. **Subtle Animations:** Smooth transitions, no distractions
-5. **Calming Color Palette:**
-   - Primary: Deep Blue (#1e3a8a) - wisdom, depth
-   - Secondary: Gold/Amber (#f59e0b) - illumination, awakening
-   - Accent: Sage Green (#10b981) - growth, nature
-   - Neutral: Warm grays
+- Vérifiez votre clé API Anthropic dans `.env`
+- Vérifiez les logs : `docker-compose logs php`
+- Testez la connexion : `docker-compose exec php php bin/console app:test-ai`
 
-## 📊 Development Roadmap
+### Les profils ne s'affichent pas
 
-### Phase 1: MVP (4-6 weeks)
-- [x] Project setup & architecture
-- [ ] Authentication & onboarding
-- [ ] Philosophical assessment
-- [ ] Learning paths (1-2 complete)
-- [ ] Basic AI assistant
-- [ ] Progress dashboard
-- [ ] User profile
+- Chargez les fixtures : `docker-compose exec php php bin/console doctrine:fixtures:load`
+- Vérifiez la base de données : `docker-compose exec postgres psql -U franchise franchise_finder`
 
-### Phase 2: Community (4 weeks)
-- [ ] Community feed
-- [ ] Discussion forums
-- [ ] Private messaging
-- [ ] Connection system
+### Erreur de connexion à la base
 
-### Phase 3: Expansion (4 weeks)
-- [ ] Study groups
-- [ ] Community challenges
-- [ ] Advanced tools (journal, tracker)
-- [ ] More philosophical paths
+- Redémarrez les containers : `docker-compose restart`
+- Vérifiez les logs PostgreSQL : `docker-compose logs postgres`
 
-### Phase 4: Polish & Scale
-- [ ] Performance optimizations
-- [ ] Comprehensive testing
-- [ ] Advanced accessibility
-- [ ] Analytics
-- [ ] Production deployment
+## 📚 Documentation Complète
 
-## 🧪 Philosophical Approaches
+- **[INSTALL.md](INSTALL.md)** - Guide d'installation détaillé
+- **[SETUP.md](SETUP.md)** - Configuration et déploiement
+- **[API.md](API.md)** - Documentation de l'API REST (Phase 2)
 
-VirtuFutura integrates wisdom from various philosophical traditions:
+## 🤝 Contribution
 
-1. **Stoicism** (Marcus Aurelius, Seneca, Epictetus)
-2. **Existentialism** (Sartre, Camus, Nietzsche)
-3. **Epicureanism** (Epicurus)
-4. **Buddhism** (Eastern wisdom)
-5. **Humanism** (Renaissance, Enlightenment)
-6. **Pragmatism** (Dewey, James)
+Ce projet est développé pour **Gorillias**. Pour toute question ou suggestion :
 
-## 🤝 Contributing
+- **Email:** contact@gorillias.com
+- **Product Owner:** Hervé
 
-Contributions are welcome! Please read our contributing guidelines before submitting PRs.
+## 📄 Licence
 
-## 📄 License
+Propriétaire - © 2025 Gorillias
 
-This project is licensed under the MIT License.
+## 🌟 Crédits
 
-## 🌟 Vision Statement
+Développé avec ❤️ par Claude AI (Anthropic)
 
-VirtuFutura is not just an app—it's a companion for those seeking to live a better life through applied philosophical wisdom. We believe that philosophy is not just an academic pursuit but a practical tool for navigating modern life's complexities and achieving genuine fulfillment.
-
-**Let's build a community of thoughtful, awakened individuals together.**
+**Stack technique :**
+- Symfony 7
+- PHP 8.3
+- PostgreSQL 16
+- Anthropic Claude API (Sonnet 4)
+- Tailwind CSS
+- Docker
 
 ---
 
-Built with ❤️ using Claude AI
+**Baseline :** L'IA pour libérer le business

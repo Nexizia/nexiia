@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle configuration{% endblock %}
+
+{% block body %}
+<div class="max-w-3xl mx-auto">
+
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Nouvelle configuration de recherche</h1>
+
+    <div class="bg-white rounded-gorillias shadow p-8">
+        {{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+
+        <div>
+            {{ form_label(form.sourceType, null, {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-2'}}) }}
+            {{ form_widget(form.sourceType) }}
+            {{ form_errors(form.sourceType) }}
+        </div>
+
+        <div id="file-upload">
+            {{ form_label(form.sourceFile, null, {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-2'}}) }}
+            {{ form_widget(form.sourceFile) }}
+            {{ form_errors(form.sourceFile) }}
+            <p class="mt-2 text-sm text-gray-500">
+                Formats acceptés : PDF, CSV (max 10MB)
+            </p>
+        </div>
+
+        <div id="url-upload" style="display: none;">
+            {{ form_label(form.sourceUrl, null, {'label_attr': {'class': 'block text-sm font-medium text-gray-700 mb-2'}}) }}
+            {{ form_widget(form.sourceUrl) }}
+            {{ form_errors(form.sourceUrl) }}
+        </div>
+
+        <div class="flex justify-end space-x-4">
+            <a href="{{ path('app_configuration_index') }}"
+               class="px-6 py-3 border border-gray-300 rounded-gorillias-sm text-gray-700 hover:bg-gray-50 transition-colors">
+                Annuler
+            </a>
+            <button type="submit"
+                    class="px-6 py-3 bg-gorillias-blue text-white rounded-gorillias-sm hover:bg-gorillias-blue/90 transition-colors">
+                Analyser le document
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+
+    <div class="mt-8 bg-blue-50 rounded-gorillias p-6">
+        <h3 class="font-semibold text-gorillias-blue mb-2">Comment ça marche ?</h3>
+        <ol class="list-decimal list-inside space-y-2 text-sm text-gray-700">
+            <li>Uploadez un document (PDF ou CSV) décrivant votre profil de franchisé idéal</li>
+            <li>Notre IA analyse automatiquement le document et extrait les critères</li>
+            <li>Vous pouvez modifier les critères extraits si nécessaire</li>
+            <li>Lancez la recherche pour trouver des profils correspondants</li>
+        </ol>
+    </div>
+
+</div>
+
+<script>
+    const sourceType = document.getElementById('{{ form.sourceType.vars.id }}');
+    const fileUpload = document.getElementById('file-upload');
+    const urlUpload = document.getElementById('url-upload');
+
+    sourceType.addEventListener('change', function() {
+        if (this.value === 'url') {
+            fileUpload.style.display = 'none';
+            urlUpload.style.display = 'block';
+        } else {
+            fileUpload.style.display = 'block';
+            urlUpload.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

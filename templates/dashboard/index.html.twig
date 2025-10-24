@@ -1,0 +1,199 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-900">Dashboard</h1>
+
+        {% if configurations|length > 0 %}
+        <div class="flex items-center space-x-4">
+            <select onchange="location = '?config=' + this.value"
+                    class="border border-gray-300 rounded-gorillias-sm px-4 py-2">
+                <option value="">Toutes les configurations</option>
+                {% for config in configurations %}
+                    <option value="{{ config.id }}" {% if selected_config and selected_config.id == config.id %}selected{% endif %}>
+                        Configuration du {{ config.createdAt|date('d/m/Y') }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <a href="{{ path('app_dashboard_export', {config: selected_config ? selected_config.id : ''}) }}"
+               class="bg-gorillias-pink text-white px-4 py-2 rounded-gorillias-sm hover:bg-gorillias-pink/90 transition-colors">
+                Exporter
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="text-sm font-medium text-gray-500">Total Profils</div>
+            <div class="mt-2 text-3xl font-bold text-gorillias-blue">{{ kpis.total }}</div>
+        </div>
+
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="text-sm font-medium text-gray-500">Nouveaux</div>
+            <div class="mt-2 text-3xl font-bold text-blue-600">{{ kpis.nouveaux }}</div>
+        </div>
+
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="text-sm font-medium text-gray-500">Contactés</div>
+            <div class="mt-2 text-3xl font-bold text-yellow-600">{{ kpis.contactes }}</div>
+        </div>
+
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="text-sm font-medium text-gray-500">Engagés</div>
+            <div class="mt-2 text-3xl font-bold text-orange-600">{{ kpis.engages }}</div>
+        </div>
+
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="text-sm font-medium text-gray-500">Qualifiés</div>
+            <div class="mt-2 text-3xl font-bold text-green-600">{{ kpis.qualifies }}</div>
+        </div>
+    </div>
+
+    <!-- Score moyen et taux de conversion -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Score Moyen</h3>
+            <div class="text-4xl font-bold text-gorillias-blue">{{ kpis.score_moyen }}</div>
+            <div class="text-sm text-gray-500 mt-2">Sur 100 points</div>
+        </div>
+
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Taux de Conversion</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">Nouveau → Contacté</span>
+                    <span class="font-semibold">{{ kpis.taux_conversion_contact|number_format(2) }}%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">Contacté → Engagé</span>
+                    <span class="font-semibold">{{ kpis.taux_conversion_engagement|number_format(2) }}%</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-sm text-gray-600">Engagé → Qualifié</span>
+                    <span class="font-semibold">{{ kpis.taux_conversion_qualification|number_format(2) }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Répartition par secteur -->
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Répartition par Secteur</h3>
+            <canvas id="secteurChart" height="250"></canvas>
+        </div>
+
+        <!-- Funnel de conversion -->
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">Funnel de Conversion</h3>
+            <canvas id="funnelChart" height="250"></canvas>
+        </div>
+    </div>
+
+    <!-- Top Profiles -->
+    <div class="bg-white rounded-gorillias shadow p-6">
+        <h3 class="text-lg font-semibold mb-4">Top 10 Profils</h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nom</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Poste</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Entreprise</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Score</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for profile in top_profiles %}
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <a href="{{ path('app_profile_show', {id: profile.id}) }}"
+                               class="text-gorillias-blue hover:underline">
+                                {{ profile.fullName }}
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ profile.poste }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ profile.entreprise }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full text-white {{ profile.scoreBadgeColor }}">
+                                {{ profile.score }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full text-white {{ profile.statusBadgeColor }}">
+                                {{ profile.status|capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-6 py-4 text-center text-gray-500">
+                            Aucun profil disponible
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Secteur Chart
+        const secteurCtx = document.getElementById('secteurChart');
+        new Chart(secteurCtx, {
+            type: 'pie',
+            data: {
+                labels: [{% for item in by_secteur %}'{{ item.secteur|default("Non renseigné") }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+                datasets: [{
+                    data: [{% for item in by_secteur %}{{ item.count }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: [
+                        '#0000ff', '#df0a7e', '#3b82f6', '#8b5cf6', '#ec4899',
+                        '#f59e0b', '#10b981', '#06b6d4', '#6366f1', '#f43f5e'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+            }
+        });
+
+        // Funnel Chart
+        const funnelCtx = document.getElementById('funnelChart');
+        new Chart(funnelCtx, {
+            type: 'bar',
+            data: {
+                labels: [{% for item in funnel %}'{{ item.label }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+                datasets: [{
+                    label: 'Profils',
+                    data: [{% for item in funnel %}{{ item.value }}{% if not loop.last %}, {% endif %}{% endfor %}],
+                    backgroundColor: '#0000ff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+            }
+        });
+    </script>
+{% endblock %}
+{% endblock %}

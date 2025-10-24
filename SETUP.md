@@ -1,208 +1,162 @@
-# VirtuFutura Setup Guide
+# Guide de Configuration et Déploiement
+## Franchise Finder
 
-## Prerequisites
+Ce document décrit la configuration avancée et le déploiement en production de Franchise Finder.
 
-Before you begin, ensure you have the following installed:
-- **Node.js** 18+ ([Download](https://nodejs.org/))
-- **PostgreSQL** 14+ ([Download](https://www.postgresql.org/download/))
-- **npm** or **yarn** package manager
+## Table des Matières
 
-## Database Setup
+1. [Configuration de l'environnement](#configuration-de-lenvironnement)
+2. [Configuration de la base de données](#configuration-de-la-base-de-données)
+3. [Configuration de l'IA](#configuration-de-lia)
+4. [Configuration des services](#configuration-des-services)
+5. [Déploiement en production](#déploiement-en-production)
+6. [Monitoring et logs](#monitoring-et-logs)
+7. [Backup et restauration](#backup-et-restauration)
 
-1. **Create a PostgreSQL database:**
-   ```bash
-   createdb virtufutura
-   ```
+## Configuration de l'environnement
 
-2. **Or using psql:**
-   ```sql
-   psql -U postgres
-   CREATE DATABASE virtufutura;
-   \q
-   ```
+### Fichier .env
 
-## Backend Setup
+Le fichier `.env` contient toutes les variables d'environnement nécessaires:
 
-1. **Navigate to the server directory:**
-   ```bash
-   cd server
-   ```
+```env
+###> Symfony Framework ###
+APP_ENV=prod
+APP_SECRET=CHANGEZ_CETTE_VALEUR_GENEREE_ALEATOIREMENT
+###< Symfony Framework ###
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+###> Database ###
+DATABASE_URL=postgresql://franchise:STRONG_PASSWORD@postgres:5432/franchise_finder?serverVersion=16&charset=utf8
+###< Database ###
 
-3. **Create environment file:**
-   ```bash
-   cp .env.example .env
-   ```
+###> Messaging ###
+MESSENGER_TRANSPORT_DSN=amqp://rabbitmq:STRONG_PASSWORD@rabbitmq:5672/%2f/messages
+###< Messaging ###
 
-4. **Configure your `.env` file:**
-   ```env
-   DATABASE_URL="postgresql://user:password@localhost:5432/virtufutura?schema=public"
-   JWT_SECRET="your-super-secret-jwt-key"
-   JWT_REFRESH_SECRET="your-super-secret-refresh-key"
-   ANTHROPIC_API_KEY="your-anthropic-api-key"
-   PORT=5000
-   NODE_ENV="development"
-   CORS_ORIGIN="http://localhost:5173"
-   ```
+###> Redis ###
+REDIS_URL=redis://redis:6379
+###< Redis ###
 
-   **Important:** Replace the following:
-   - `user:password` with your PostgreSQL credentials
-   - `your-super-secret-jwt-key` with a random secure string
-   - `your-anthropic-api-key` with your actual Anthropic API key ([Get one here](https://console.anthropic.com/))
+###> Anthropic API ###
+ANTHROPIC_API_KEY=sk-ant-api03-votre-cle-api-ici
+ANTHROPIC_MODEL=claude-sonnet-4-20250514
+###< Anthropic API ###
 
-5. **Generate Prisma Client:**
-   ```bash
-   npm run prisma:generate
-   ```
-
-6. **Run database migrations:**
-   ```bash
-   npm run prisma:migrate
-   ```
-
-7. **Start the backend server:**
-   ```bash
-   npm run dev
-   ```
-
-   The server should now be running on `http://localhost:5000`
-
-## Frontend Setup
-
-1. **Open a new terminal and navigate to the client directory:**
-   ```bash
-   cd client
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Create environment file (optional):**
-   ```bash
-   cp .env.example .env
-   ```
-
-   The default API URL is already configured to work with the backend.
-
-4. **Start the development server:**
-   ```bash
-   npm run dev
-   ```
-
-   The application should now be running on `http://localhost:5173`
-
-## Accessing the Application
-
-1. **Open your browser and navigate to:**
-   ```
-   http://localhost:5173
-   ```
-
-2. **Create a new account:**
-   - Click "Start Your Journey" or navigate to `/signup`
-   - Fill in your details
-   - Complete the onboarding process
-
-3. **Explore VirtuFutura:**
-   - Take the philosophical assessment
-   - Browse learning paths
-   - Chat with the AI assistant
-   - Track your progress
-
-## Optional: Prisma Studio
-
-To view and manage your database with a GUI:
-
-```bash
-cd server
-npm run prisma:studio
+###> Application ###
+MAX_UPLOAD_SIZE=10485760
+UPLOADS_DIRECTORY=/var/www/html/var/uploads
+PROFILES_PER_PAGE=20
+MAX_SEARCH_RESULTS=100
+###< Application ###
 ```
 
-This will open Prisma Studio at `http://localhost:5555`
+### Génération du APP_SECRET
 
-## Troubleshooting
+```bash
+# Générer un secret aléatoire sécurisé
+php -r "echo bin2hex(random_bytes(16));"
+```
 
-### Database Connection Issues
+## Configuration de la base de données
 
-If you encounter database connection errors:
+### PostgreSQL Optimisations
 
-1. **Check PostgreSQL is running:**
-   ```bash
-   # On macOS with Homebrew
-   brew services list
+Créez un fichier `docker/postgresql.conf`:
 
-   # On Linux
-   sudo systemctl status postgresql
-   ```
+```conf
+# Performance
+shared_buffers = 256MB
+effective_cache_size = 1GB
+maintenance_work_mem = 64MB
+work_mem = 16MB
 
-2. **Verify your DATABASE_URL:**
-   - Ensure the username, password, and database name are correct
-   - Test connection with: `psql -U username -d virtufutura`
+# Logging
+logging_collector = on
+log_directory = 'pg_log'
+log_filename = 'postgresql-%Y-%m-%d_%H%M%S.log'
+log_statement = 'all'
+log_duration = on
+log_min_duration_statement = 1000
 
-### Port Already in Use
+# Connections
+max_connections = 100
+```
 
-If port 5000 or 5173 is already in use:
+### Backup automatique
 
-1. **Change the backend port in `server/.env`:**
-   ```env
-   PORT=5001
-   ```
+Créez un script `bin/backup-db.sh`:
 
-2. **Change the frontend port in `client/vite.config.ts`:**
-   ```typescript
-   server: {
-     port: 5174,
-     // ...
-   }
-   ```
+```bash
+#!/bin/bash
+DATE=$(date +%Y-%m-%d_%H%M%S)
+docker-compose exec postgres pg_dump -U franchise franchise_finder | gzip > backups/db_$DATE.sql.gz
+find backups/ -mtime +30 -delete  # Supprimer les backups > 30 jours
+```
 
-### Anthropic API Issues
+## Configuration de l'IA
 
-If the AI assistant isn't working:
+### Anthropic Claude API
 
-1. **Verify your API key is correct**
-2. **Check your API usage limits** at the Anthropic Console
-3. **Ensure your API key has proper permissions**
+1. **Obtenir une clé API:**
+   - Créez un compte sur https://console.anthropic.com/
+   - Allez dans "API Keys"
+   - Générez une nouvelle clé
 
-## Development Scripts
+2. **Configurer les limites:**
+   - Par défaut: 10 analyses/heure par utilisateur
+   - Modifiable dans `config/services.yaml`
 
-### Backend (server/)
-- `npm run dev` - Start development server with hot reload
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run prisma:generate` - Generate Prisma Client
-- `npm run prisma:migrate` - Run database migrations
-- `npm run prisma:studio` - Open Prisma Studio
+3. **Tester la connexion:**
 
-### Frontend (client/)
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
+```bash
+docker-compose exec php php bin/console app:test-ai
+```
 
-## Next Steps
+## Déploiement en production
 
-After setup, consider:
+### 1. Préparation du serveur
 
-1. **Exploring the codebase structure**
-2. **Adding seed data for learning paths** (create `server/prisma/seed.ts`)
-3. **Customizing the philosophical content**
-4. **Setting up tests**
-5. **Configuring CI/CD**
+Serveur recommandé:
+- 4 CPU cores
+- 8 GB RAM
+- 50 GB SSD
+- Ubuntu 22.04 LTS
+
+### 2. Installation Docker
+
+```bash
+curl -fsSL https://get.docker.com -o get-docker.sh
+sh get-docker.sh
+sudo usermod -aG docker $USER
+```
+
+### 3. Déploiement
+
+```bash
+# Cloner le projet
+git clone <repository-url> /opt/franchise-finder
+cd /opt/franchise-finder
+
+# Configuration
+cp .env.example .env
+nano .env  # Éditer avec les vraies valeurs
+
+# Build et démarrage
+docker-compose up -d --build
+
+# Installation des dépendances
+docker-compose exec php composer install --no-dev --optimize-autoloader
+
+# Créer la base de données
+docker-compose exec php php bin/console doctrine:database:create
+docker-compose exec php php bin/console doctrine:migrations:migrate --no-interaction
+
+# Cache warmup
+docker-compose exec php php bin/console cache:warmup --env=prod
+```
 
 ## Support
 
-For issues or questions:
-- Check the [README.md](./README.md) for project overview
-- Review the code comments for implementation details
-- Create an issue in the repository
-
----
-
-Happy philosophical journey! 🌟
+Pour toute question sur le déploiement, contactez:
+- **Email:** contact@gorillias.com
+- **Documentation:** README.md

@@ -1,0 +1,138 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profils détectés{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+
+    <div class="flex justify-between items-center">
+        <h1 class="text-3xl font-bold text-gray-900">Profils détectés</h1>
+        <a href="{{ path('app_profile_export_csv', filters) }}"
+           class="bg-gorillias-pink text-white px-4 py-2 rounded-gorillias-sm hover:bg-gorillias-pink/90 transition-colors">
+            Exporter CSV
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-gorillias shadow p-6">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <input type="text"
+                   name="search"
+                   value="{{ filters.search }}"
+                   placeholder="Rechercher..."
+                   class="border border-gray-300 rounded-gorillias-sm px-4 py-2">
+
+            <select name="status" class="border border-gray-300 rounded-gorillias-sm px-4 py-2">
+                <option value="">Tous les statuts</option>
+                <option value="nouveau" {% if filters.status == 'nouveau' %}selected{% endif %}>Nouveau</option>
+                <option value="contacte" {% if filters.status == 'contacte' %}selected{% endif %}>Contacté</option>
+                <option value="engage" {% if filters.status == 'engage' %}selected{% endif %}>Engagé</option>
+                <option value="qualifie" {% if filters.status == 'qualifie' %}selected{% endif %}>Qualifié</option>
+                <option value="rejete" {% if filters.status == 'rejete' %}selected{% endif %}>Rejeté</option>
+            </select>
+
+            <input type="number"
+                   name="scoreMin"
+                   value="{{ filters.scoreMin }}"
+                   placeholder="Score min"
+                   min="0" max="100"
+                   class="border border-gray-300 rounded-gorillias-sm px-4 py-2">
+
+            <input type="number"
+                   name="scoreMax"
+                   value="{{ filters.scoreMax }}"
+                   placeholder="Score max"
+                   min="0" max="100"
+                   class="border border-gray-300 rounded-gorillias-sm px-4 py-2">
+
+            <button type="submit"
+                    class="bg-gorillias-blue text-white px-4 py-2 rounded-gorillias-sm hover:bg-gorillias-blue/90 transition-colors">
+                Filtrer
+            </button>
+        </form>
+    </div>
+
+    <!-- Results -->
+    <div class="bg-white rounded-gorillias shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="text-sm text-gray-700">
+                {{ total }} profil(s) trouvé(s) - Page {{ page }} sur {{ totalPages }}
+            </div>
+        </div>
+
+        <div class="divide-y divide-gray-200">
+            {% for profile in profiles %}
+            <div class="p-6 hover:bg-gray-50 transition-colors">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-3 mb-2">
+                            <a href="{{ path('app_profile_show', {id: profile.id}) }}"
+                               class="text-lg font-semibold text-gorillias-blue hover:underline">
+                                {{ profile.fullName }}
+                            </a>
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full text-white {{ profile.scoreBadgeColor }}">
+                                Score: {{ profile.score }}
+                            </span>
+                            <span class="px-3 py-1 text-xs font-semibold rounded-full text-white {{ profile.statusBadgeColor }}">
+                                {{ profile.status|capitalize }}
+                            </span>
+                        </div>
+
+                        <div class="text-sm text-gray-600 space-y-1">
+                            <div>{{ profile.poste }} chez {{ profile.entreprise }}</div>
+                            <div>{{ profile.localisation }} - {{ profile.experience }} ans d'expérience</div>
+                            <div class="text-gorillias-pink font-medium mt-2">
+                                Action suggérée: {{ profile.suggestedAction }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-2">
+                        <a href="{{ path('app_profile_show', {id: profile.id}) }}"
+                           class="px-4 py-2 bg-gorillias-blue text-white rounded-gorillias-sm hover:bg-gorillias-blue/90 transition-colors text-sm">
+                            Voir détails
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="p-6 text-center text-gray-500">
+                Aucun profil trouvé avec ces critères
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if totalPages > 1 %}
+        <div class="px-6 py-4 border-t border-gray-200">
+            <div class="flex justify-center space-x-2">
+                {% if page > 1 %}
+                    <a href="?page={{ page - 1 }}&{{ filters|url_encode }}"
+                       class="px-4 py-2 border border-gray-300 rounded-gorillias-sm hover:bg-gray-50">
+                        Précédent
+                    </a>
+                {% endif %}
+
+                {% for p in 1..totalPages %}
+                    {% if p == page %}
+                        <span class="px-4 py-2 bg-gorillias-blue text-white rounded-gorillias-sm">{{ p }}</span>
+                    {% elseif p >= page - 2 and p <= page + 2 %}
+                        <a href="?page={{ p }}&{{ filters|url_encode }}"
+                           class="px-4 py-2 border border-gray-300 rounded-gorillias-sm hover:bg-gray-50">
+                            {{ p }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page < totalPages %}
+                    <a href="?page={{ page + 1 }}&{{ filters|url_encode }}"
+                       class="px-4 py-2 border border-gray-300 rounded-gorillias-sm hover:bg-gray-50">
+                        Suivant
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+version: '3.8'
+
+services:
+  # PHP-FPM + Symfony
+  php:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.php
+    container_name: franchise_finder_php
+    volumes:
+      - .:/var/www/html
+      - ./var/log:/var/www/html/var/log
+    environment:
+      - APP_ENV=dev
+      - DATABASE_URL=postgresql://franchise:franchise_password@postgres:5432/franchise_finder?serverVersion=16&charset=utf8
+      - REDIS_URL=redis://redis:6379
+      - MESSENGER_TRANSPORT_DSN=amqp://rabbitmq:rabbitmq@rabbitmq:5672/%2f/messages
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+    networks:
+      - franchise_network
+
+  # Nginx
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: franchise_finder_nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - franchise_network
+
+  # PostgreSQL 16
+  postgres:
+    image: postgres:16-alpine
+    container_name: franchise_finder_postgres
+    environment:
+      POSTGRES_DB: franchise_finder
+      POSTGRES_USER: franchise
+      POSTGRES_PASSWORD: franchise_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - franchise_network
+
+  # Redis for cache and sessions
+  redis:
+    image: redis:7-alpine
+    container_name: franchise_finder_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - franchise_network
+
+  # RabbitMQ for async messages
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: franchise_finder_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: rabbitmq
+      RABBITMQ_DEFAULT_PASS: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"  # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - franchise_network
+
+  # Messenger Consumer (async worker)
+  messenger_consumer:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.php
+    container_name: franchise_finder_messenger
+    command: php bin/console messenger:consume async -vv
+    volumes:
+      - .:/var/www/html
+    environment:
+      - APP_ENV=dev
+      - DATABASE_URL=postgresql://franchise:franchise_password@postgres:5432/franchise_finder?serverVersion=16&charset=utf8
+      - REDIS_URL=redis://redis:6379
+      - MESSENGER_TRANSPORT_DSN=amqp://rabbitmq:rabbitmq@rabbitmq:5672/%2f/messages
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+    networks:
+      - franchise_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+
+networks:
+  franchise_network:
+    driver: bridge

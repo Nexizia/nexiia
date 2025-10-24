@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statut de la configuration{% endblock %}
+
+{% block body %}
+<div class="max-w-4xl mx-auto">
+
+    <h1 class="text-3xl font-bold text-gray-900 mb-8">Configuration #{{ config.id }}</h1>
+
+    <div class="space-y-6">
+
+        <!-- Status -->
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="flex items-center space-x-4">
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold">Statut de l'analyse</h3>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Créé le {{ config.createdAt|date('d/m/Y à H:i') }}
+                    </p>
+                </div>
+                <div>
+                    {% if config.status == 'analyzing' %}
+                        <span class="px-4 py-2 bg-blue-500 text-white rounded-gorillias-sm font-semibold">
+                            En cours d'analyse...
+                        </span>
+                    {% elseif config.status == 'completed' %}
+                        <span class="px-4 py-2 bg-green-500 text-white rounded-gorillias-sm font-semibold">
+                            Terminé
+                        </span>
+                    {% elseif config.status == 'failed' %}
+                        <span class="px-4 py-2 bg-red-500 text-white rounded-gorillias-sm font-semibold">
+                            Échec
+                        </span>
+                    {% else %}
+                        <span class="px-4 py-2 bg-gray-500 text-white rounded-gorillias-sm font-semibold">
+                            Brouillon
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if config.status == 'analyzing' %}
+                <div class="mt-4">
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-gorillias-blue h-2 rounded-full animate-pulse" style="width: 70%"></div>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2">
+                        L'IA analyse votre document... Cela peut prendre quelques secondes.
+                    </p>
+                    <meta http-equiv="refresh" content="3">
+                </div>
+            {% endif %}
+
+            {% if config.status == 'failed' %}
+                <div class="mt-4 p-4 bg-red-50 rounded-gorillias-sm text-red-800">
+                    <p class="font-semibold">Erreur lors de l'analyse :</p>
+                    <p class="text-sm mt-1">{{ config.errorMessage }}</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Extracted Criteria -->
+        {% if config.status == 'completed' %}
+        <div class="bg-white rounded-gorillias shadow p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-lg font-semibold">Critères extraits par l'IA</h3>
+                <a href="{{ path('app_configuration_edit_criteria', {id: config.id}) }}"
+                   class="text-gorillias-blue hover:underline text-sm">
+                    Modifier
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6">
+                <div>
+                    <div class="text-sm text-gray-500">Expérience minimum</div>
+                    <div class="text-2xl font-bold text-gorillias-blue">{{ config.experienceMin }} ans</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Budget minimum</div>
+                    <div class="text-2xl font-bold text-gorillias-blue">{{ config.budgetMin|number_format(0, ',', ' ') }} €</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Secteur</div>
+                    <div class="text-lg font-semibold">{{ config.secteur ?: 'Non spécifié' }}</div>
+                </div>
+                <div>
+                    <div class="text-sm text-gray-500">Localisation</div>
+                    <div class="text-lg font-semibold">{{ config.localisation ?: 'Non spécifié' }}</div>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-6 border-t border-gray-200">
+                <form method="post" action="{{ path('app_configuration_launch_search', {id: config.id}) }}">
+                    <button type="submit"
+                            class="w-full py-4 bg-gorillias-pink text-white rounded-gorillias font-semibold text-lg hover:bg-gorillias-pink/90 transition-colors">
+                        Lancer la recherche de profils
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Actions -->
+        <div class="flex justify-between">
+            <a href="{{ path('app_configuration_index') }}"
+               class="text-gorillias-blue hover:underline">
+                ← Retour aux configurations
+            </a>
+
+            {% if config.profiles|length > 0 %}
+            <a href="{{ path('app_profile_index', {config: config.id}) }}"
+               class="text-gorillias-blue hover:underline">
+                Voir les profils trouvés ({{ config.profiles|length }}) →
+            </a>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
