@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexInsight Pro - Club Med Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header amélioré -->
+        <div class="header">
+            <div class="header-main">
+                <div class="logo-section">
+                    <div class="clubmed-logo">CLUB MED</div>
+                    <div class="separator"></div>
+                    <div>
+                        <h1>NexInsight Pro</h1>
+                        <p class="subtitle">Intelligence marketing propulsée par IA</p>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <div class="date-badge">
+                        <span class="icon">📅</span>
+                        <span>Octobre 2025</span>
+                    </div>
+                    <button class="icon-btn tooltip" onclick="showNotification('Rapport exporté avec succès!', 'success')">
+                        <span class="icon">⬇️</span>
+                        <span class="tooltip-text">Exporter le rapport</span>
+                    </button>
+                    <button class="icon-btn tooltip" onclick="toggleComparison()">
+                        <span class="icon">📊</span>
+                        <span class="tooltip-text">Comparer les périodes</span>
+                    </button>
+                    <button class="icon-btn tooltip">
+                        <span class="icon">⚙️</span>
+                        <span class="tooltip-text">Paramètres</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Métriques clés avec animations -->
+            <div class="metrics-bar">
+                <div class="metric-card" onclick="switchTab('opportunities')">
+                    <div class="metric-header">
+                        <div class="metric-icon">🎯</div>
+                        <span class="metric-trend trend-up">+23% vs M-1</span>
+                    </div>
+                    <div class="metric-value">143</div>
+                    <div class="metric-label">Opportunités détectées</div>
+                    <div class="metric-progress">
+                        <div class="metric-progress-bar" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="switchTab('influencers')">
+                    <div class="metric-header">
+                        <div class="metric-icon">👥</div>
+                        <span class="metric-trend trend-up">+18% vs M-1</span>
+                    </div>
+                    <div class="metric-value">52</div>
+                    <div class="metric-label">Nano-influenceurs qualifiés</div>
+                    <div class="metric-progress">
+                        <div class="metric-progress-bar" style="width: 70%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="switchTab('reputation')">
+                    <div class="metric-header">
+                        <div class="metric-icon">⭐</div>
+                        <span class="metric-trend trend-up">+3% vs M-1</span>
+                    </div>
+                    <div class="metric-value">94<span style="font-size: 1.5rem; opacity: 0.6;">/100</span></div>
+                    <div class="metric-label">Score e-réputation</div>
+                    <div class="metric-progress">
+                        <div class="metric-progress-bar" style="width: 94%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="switchTab('media')">
+                    <div class="metric-header">
+                        <div class="metric-icon">📈</div>
+                        <span class="metric-trend trend-up">+32%</span>
+                    </div>
+                    <div class="metric-value">+32<span style="font-size: 1.5rem; opacity: 0.6;">%</span></div>
+                    <div class="metric-label">ROI optimisé</div>
+                    <div class="metric-progress">
+                        <div class="metric-progress-bar" style="width: 75%"></div>
+                    </div>
+                </div>
+
+                <div class="metric-card" onclick="switchTab('content')">
+                    <div class="metric-header">
+                        <div class="metric-icon">⚡</div>
+                        <span class="metric-trend trend-up">+42% vs M-1</span>
+                    </div>
+                    <div class="metric-value">38</div>
+                    <div class="metric-label">Contenus IA générés</div>
+                    <div class="metric-progress">
+                        <div class="metric-progress-bar" style="width: 60%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs améliorés -->
+            <div class="tabs-container">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('opportunities')">
+                        🎯 Opportunités SEO/SEA
+                    </button>
+                    <button class="tab" onclick="switchTab('influencers')">
+                        👥 Nano-influenceurs
+                    </button>
+                    <button class="tab" onclick="switchTab('reputation')">
+                        ⭐ E-réputation
+                    </button>
+                    <button class="tab" onclick="switchTab('media')">
+                        📊 Allocation média
+                    </button>
+                    <button class="tab" onclick="switchTab('content')">
+                        ⚡ Contenus IA
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Opportunités -->
+        <div id="opportunities" class="tab-content active">
+            <div class="glass">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        🎯 Opportunités SEO/SEA/Social Ads
+                    </h2>
+                    <div class="card-actions">
+                        <span class="badge badge-hot">28 Quick wins</span>
+                        <button class="btn btn-primary" onclick="openROICalculator()">
+                            🧮 Calculateur ROI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtres et recherche -->
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <span class="icon search-icon">🔍</span>
+                        <input type="text" class="search-input" placeholder="Rechercher une opportunité..." id="searchOpportunities" onkeyup="filterOpportunities()">
+                    </div>
+                    <button class="filter-btn active" onclick="filterByCategory('all')">Toutes</button>
+                    <button class="filter-btn" onclick="filterByCategory('seo')">SEO</button>
+                    <button class="filter-btn" onclick="filterByCategory('sea')">SEA</button>
+                    <button class="filter-btn" onclick="filterByCategory('social')">Social Ads</button>
+                    <button class="filter-btn" onclick="sortByROI()">
+                        ⬇️ Trier par ROI
+                    </button>
+                </div>
+
+                <!-- Graphique opportunités -->
+                <div class="chart-container">
+                    <canvas id="opportunitiesChart"></canvas>
+                </div>
+
+                <!-- Liste opportunités -->
+                <div id="opportunitiesList">
+                    <div class="opportunity-item" data-category="seo" data-roi="420">
+                        <div class="opportunity-header">
+                            <div class="opportunity-title">
+                                🇲🇺 <strong>Maurice</strong> - Featured snippet "all inclusive Maurice 2026"
+                                <span class="badge badge-info" style="margin-left: 10px;">SEO</span>
+                            </div>
+                            <div class="roi-badge">ROI: 420%</div>
+                        </div>
+                        <p style="color: var(--gray-600); margin-bottom: 15px;">
+                            Position 3 sur Google. Volume: 18.2K/mois. Concurrents TUI & Lookéa absents.
+                            Pic de recherche janvier-mars 2026.
+                        </p>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">⏱️ Effort</span>
+                                <span class="detail-value">3 jours</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">💰 Budget</span>
+                                <span class="detail-value">1.2K€</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">📅 Délai</span>
+                                <span class="detail-value">12 jours</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">⚡ Priorité</span>
+                                <span class="detail-value" style="color: var(--danger);">Haute</span>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="showNotification('Plan d\'action généré!', 'success')">
+                                ▶️ Lancer la campagne
+                            </button>
+                            <button class="btn btn-outline" onclick="openOpportunityDetail('maurice')">
+                                📊 Voir détails
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="opportunity-item" data-category="social" data-roi="385">
+                        <div class="opportunity-header">
+                            <div class="opportunity-title">
+                                TikTok Ads - Cible 25-40 ans familles
+                                <span class="badge badge-info" style="margin-left: 10px;">Social Ads</span>
+                            </div>
+                            <div class="roi-badge">ROI: 385%</div>
+                        </div>
+                        <p style="color: var(--gray-600); margin-bottom: 15px;">
+                            CPM 40% moins cher que Meta. Audience "famille vacances luxe" sous-exploitée.
+                            Format vidéo 15s avec enfants = taux engagement 8.2%.
+                        </p>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">⏱️ Effort</span>
+                                <span class="detail-value">5 jours</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">💰 Budget</span>
+                                <span class="detail-value">8K€/mois</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">📅 Délai</span>
+                                <span class="detail-value">7 jours</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">⚡ Priorité</span>
+                                <span class="detail-value" style="color: var(--danger);">Haute</span>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="showNotification('Campagne TikTok initialisée!', 'success')">
+                                ▶️ Lancer la campagne
+                            </button>
+                            <button class="btn btn-outline" onclick="openOpportunityDetail('tiktok')">
+                                📊 Voir détails
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="opportunity-item" data-category="sea" data-roi="295">
+                        <div class="opportunity-header">
+                            <div class="opportunity-title">
+                                🇬🇷 <strong>Grèce</strong> - Google Performance Max - été 2026
+                                <span class="badge badge-info" style="margin-left: 10px;">SEA</span>
+                            </div>
+                            <div class="roi-badge">ROI: 295%</div>
+                        </div>
+                        <p style="color: var(--gray-600); margin-bottom: 15px;">
+                            Anticipation early booking. CPC projeté: 0.87€ (vs 2.40€ en avril).
+                            Ciblage "vacances famille Grèce tout compris".
+                        </p>
+                        <div class="opportunity-details">
+                            <div class="detail-item">
+                                <span class="detail-label">⏱️ Effort</span>
+                                <span class="detail-value">4 jours</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">💰 Budget</span>
+                                <span class="detail-value">15K€/mois</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">📅 Délai</span>
+                                <span class="detail-value">10 jours</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">⚡ Priorité</span>
+                                <span class="detail-value" style="color: var(--warning);">Moyenne</span>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-primary" onclick="showNotification('Campagne Google Ads configurée!', 'success')">
+                                ▶️ Lancer la campagne
+                            </button>
+                            <button class="btn btn-outline" onclick="openOpportunityDetail('greece')">
+                                📊 Voir détails
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Influenceurs -->
+        <div id="influencers" class="tab-content">
+            <div class="glass">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        👥 Nano-influenceurs qualifiés
+                    </h2>
+                    <div class="card-actions">
+                        <span class="badge badge-success">52 profils actifs</span>
+                        <button class="btn btn-primary">
+                            ✉️ Contacter sélection
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtres influenceurs -->
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <span class="icon search-icon">🔍</span>
+                        <input type="text" class="search-input" placeholder="Rechercher un influenceur...">
+                    </div>
+                    <button class="filter-btn active">Tous</button>
+                    <button class="filter-btn">Famille</button>
+                    <button class="filter-btn">Solo Travel</button>
+                    <button class="filter-btn">Sports</button>
+                    <button class="filter-btn">Lifestyle</button>
+                </div>
+
+                <!-- Graphique engagement -->
+                <div class="chart-container">
+                    <canvas id="influencerChart"></canvas>
+                </div>
+
+                <!-- Liste influenceurs -->
+                <div class="influencer-card">
+                    <div class="influencer-avatar">
+                        LC
+                        <div class="influencer-badge">✓</div>
+                    </div>
+                    <div class="influencer-info">
+                        <div class="influencer-name">Laura & Chloé - @mamansvoyageuses</div>
+                        <div class="influencer-niche">🌴 Voyages famille • Destinations plage • Conseils parents</div>
+                        <div class="influencer-stats">
+                            <div class="stat">
+                                <span class="stat-label">Abonnés</span>
+                                <span class="stat-value">7.8K</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Engagement</span>
+                                <span class="stat-value">6.3%</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Match Score</span>
+                                <span class="stat-value">96%</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">ROI Estimé</span>
+                                <span class="stat-value">1:12.3</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="showNotification('Email de collaboration envoyé!', 'success')">
+                        ✉️ Contacter
+                    </button>
+                </div>
+
+                <div class="influencer-card">
+                    <div class="influencer-avatar">
+                        JM
+                        <div class="influencer-badge">✓</div>
+                    </div>
+                    <div class="influencer-info">
+                        <div class="influencer-name">Julie Martin - @julietrotteuse</div>
+                        <div class="influencer-niche">✈️ Solo travel féminin • Destinations exotiques • Wellness</div>
+                        <div class="influencer-stats">
+                            <div class="stat">
+                                <span class="stat-label">Abonnés</span>
+                                <span class="stat-value">5.2K</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Engagement</span>
+                                <span class="stat-value">7.1%</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Match Score</span>
+                                <span class="stat-value">93%</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">ROI Estimé</span>
+                                <span class="stat-value">1:11.8</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="showNotification('Email de collaboration envoyé!', 'success')">
+                        ✉️ Contacter
+                    </button>
+                </div>
+
+                <div class="influencer-card">
+                    <div class="influencer-avatar">
+                        TD
+                        <div class="influencer-badge">✓</div>
+                    </div>
+                    <div class="influencer-info">
+                        <div class="influencer-name">Thomas Dupont - @tomsportadventure</div>
+                        <div class="influencer-niche">🌊 Sports nautiques • Aventure • Destinations actives</div>
+                        <div class="influencer-stats">
+                            <div class="stat">
+                                <span class="stat-label">Abonnés</span>
+                                <span class="stat-value">6.5K</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Engagement</span>
+                                <span class="stat-value">5.8%</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Match Score</span>
+                                <span class="stat-value">91%</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">ROI Estimé</span>
+                                <span class="stat-value">1:10.5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="showNotification('Email de collaboration envoyé!', 'success')">
+                        ✉️ Contacter
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: E-réputation -->
+        <div id="reputation" class="tab-content">
+            <div class="glass">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        ⭐ E-réputation & Community Management
+                    </h2>
+                    <div class="card-actions">
+                        <span class="badge badge-success">Score: 94/100</span>
+                        <button class="btn btn-primary">
+                            📄 Rapport détaillé
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Graphique sentiment -->
+                <div class="chart-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+
+                <!-- Métriques community -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin: 30px 0;">
+                    <div style="background: var(--gray-50); padding: 24px; border-radius: 16px; text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">2.847</div>
+                        <div style="color: var(--gray-600); font-size: 0.9rem;">Mentions totales</div>
+                    </div>
+                    <div style="background: var(--gray-50); padding: 24px; border-radius: 16px; text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 800; color: var(--success);">4.2h</div>
+                        <div style="color: var(--gray-600); font-size: 0.9rem;">Temps réponse moyen</div>
+                    </div>
+                    <div style="background: var(--gray-50); padding: 24px; border-radius: 16px; text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">94%</div>
+                        <div style="color: var(--gray-600); font-size: 0.9rem;">Taux résolution</div>
+                    </div>
+                    <div style="background: var(--gray-50); padding: 24px; border-radius: 16px; text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 800; color: var(--success);">+127%</div>
+                        <div style="color: var(--gray-600); font-size: 0.9rem;">Engagement vs M-1</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Allocation média -->
+        <div id="media" class="tab-content">
+            <div class="glass">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        📈 Optimisation allocation média
+                    </h2>
+                    <div class="card-actions">
+                        <span class="badge badge-hot">+32% ROI potentiel</span>
+                        <button class="btn btn-primary">
+                            💾 Appliquer recommandations
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Graphique allocation -->
+                <div class="chart-container">
+                    <canvas id="mediaChart"></canvas>
+                </div>
+
+                <!-- Impact projeté -->
+                <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(22, 163, 74, 0.1)); border: 2px solid var(--success); border-radius: 20px; padding: 30px; margin-top: 30px;">
+                    <h3 style="color: var(--success); margin-bottom: 20px; font-size: 1.3rem;">📈 Impact projeté sur 12 mois</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">-22%</div>
+                            <div style="color: var(--gray-600);">CPR (Coût par Résa)</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">+2.847</div>
+                            <div style="color: var(--gray-600);">Réservations</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">+32%</div>
+                            <div style="color: var(--gray-600);">ROI global</div>
+                        </div>
+                        <div>
+                            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">+4.2M€</div>
+                            <div style="color: var(--gray-600);">CA additionnel</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Contenus IA -->
+        <div id="content" class="tab-content">
+            <div class="glass">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        ✨ Contenus & Messages IA
+                    </h2>
+                    <div class="card-actions">
+                        <span class="badge badge-info">38 assets générés</span>
+                        <button class="btn btn-primary" onclick="showNotification('Génération de 5 nouveaux contenus...', 'success')">
+                            🪄 Générer contenus
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Graphique performance contenus -->
+                <div class="chart-container">
+                    <canvas id="contentChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal détail opportunité -->
+        <div id="opportunityModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 style="color: var(--primary); font-size: 1.8rem;">
+                        📊 Détails de l'opportunité
+                    </h2>
+                    <button class="modal-close" onclick="closeModal('opportunityModal')">
+                        ✕
+                    </button>
+                </div>
+                <div id="opportunityDetailContent">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal calculateur ROI -->
+        <div id="roiModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 style="color: var(--primary); font-size: 1.8rem;">
+                        🧮 Calculateur ROI
+                    </h2>
+                    <button class="modal-close" onclick="closeModal('roiModal')">
+                        ✕
+                    </button>
+                </div>
+                <div class="roi-calculator">
+                    <div class="roi-inputs">
+                        <div class="input-group">
+                            <label>Budget campagne (€)</label>
+                            <input type="number" id="roiBudget" value="10000" oninput="calculateROI()">
+                        </div>
+                        <div class="input-group">
+                            <label>Taux de conversion (%)</label>
+                            <input type="number" id="roiConversion" value="2.5" step="0.1" oninput="calculateROI()">
+                        </div>
+                        <div class="input-group">
+                            <label>Valeur moyenne résa (€)</label>
+                            <input type="number" id="roiAvgValue" value="2400" oninput="calculateROI()">
+                        </div>
+                        <div class="input-group">
+                            <label>Durée campagne (mois)</label>
+                            <input type="number" id="roiDuration" value="3" oninput="calculateROI()">
+                        </div>
+                    </div>
+                    <div class="roi-result">
+                        <div style="color: var(--gray-600); font-size: 1.1rem; margin-bottom: 10px;">ROI Projeté</div>
+                        <div class="roi-value" id="roiValue">+285%</div>
+                        <div style="margin-top: 20px; color: var(--gray-600);">
+                            <div style="font-size: 1.2rem; font-weight: 600;">CA estimé: <span style="color: var(--success);" id="roiRevenue">28.5K€</span></div>
+                            <div style="font-size: 1rem; margin-top: 8px;">Réservations: <span style="color: var(--primary);" id="roiBookings">12</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
