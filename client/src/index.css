@@ -1,92 +1,205 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.cdnfonts.com/css/nexa-bold');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 38 92% 50%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 142.1 76.2% 36.3%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --primary: #0000ff;
+    --primary-light: #4d4dff;
+    --primary-bright: #6b6bff;
+    --primary-glow: rgba(0, 0, 255, 0.3);
+
+    --bg-primary: #0a0a0f;
+    --bg-secondary: #101016;
+    --bg-card: #14141c;
+    --bg-elevated: #1a1a24;
+
+    --text-primary: #f8f8fc;
+    --text-secondary: #a8a8b8;
+    --text-muted: #707080;
+
+    --success: #22c966;
+    --warning: #f5a623;
+    --danger: #f54545;
+    --purple: #9966ff;
+
+    --radius: 8px;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 38 92% 50%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 142.1 70.6% 45.3%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-bg-primary text-text-primary antialiased;
+    font-family: 'Nexa', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-image:
+      linear-gradient(rgba(0, 0, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 255, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 600px;
+    background: radial-gradient(ellipse at top, rgba(0, 0, 255, 0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-bg-card rounded-lg border border-white/5 p-6;
+  }
+
+  .card-elevated {
+    @apply bg-bg-elevated rounded-lg border border-white/10 p-6;
+  }
+
+  .glow-effect {
+    @apply transition-shadow duration-300;
+  }
+
+  .glow-effect:hover {
+    box-shadow: 0 0 20px var(--primary-glow);
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply bg-primary/20 text-primary-light border border-primary/30;
+  }
+
+  .badge-success {
+    @apply bg-success/20 text-success border border-success/30;
+  }
+
+  .badge-warning {
+    @apply bg-warning/20 text-warning border border-warning/30;
+  }
+
+  .badge-danger {
+    @apply bg-danger/20 text-danger border border-danger/30;
+  }
+
+  .badge-purple {
+    @apply bg-purple/20 text-purple border border-purple/30;
+  }
+
+  .stat-value {
+    @apply text-3xl font-bold text-text-primary;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .nav-tab {
+    @apply flex items-center gap-2 px-4 py-2.5 rounded-lg text-text-secondary
+           transition-all duration-200 cursor-pointer whitespace-nowrap;
+  }
+
+  .nav-tab:hover {
+    @apply text-text-primary bg-white/5;
+  }
+
+  .nav-tab.active {
+    @apply text-text-primary bg-primary/20 border border-primary/30;
+    box-shadow: 0 0 15px var(--primary-glow);
+  }
+
+  .status-dot {
+    @apply w-2 h-2 rounded-full;
+  }
+
+  .status-dot.active {
+    @apply bg-success animate-pulse-slow;
+  }
+
+  .live-indicator {
+    @apply inline-flex items-center gap-1.5 px-2 py-1 bg-danger/20 text-danger
+           text-xs font-bold rounded border border-danger/30;
+  }
+
+  .live-indicator::before {
+    content: '';
+    @apply w-2 h-2 rounded-full bg-danger animate-pulse;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-light to-primary-bright;
+  }
+
+  .border-gradient {
+    border-image: linear-gradient(135deg, var(--primary), var(--primary-light)) 1;
+  }
+
+  .backdrop-blur-header {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-muted;
+  background: var(--bg-secondary);
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/30 rounded-md;
+  background: var(--text-muted);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground/50;
+  background: var(--text-secondary);
 }
 
-/* Custom fonts */
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Philosophical quote styling */
-.quote {
-  @apply italic text-muted-foreground border-l-4 border-primary pl-4 py-2;
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s ease-out forwards;
 }
+
+.animation-delay-100 { animation-delay: 0.1s; }
+.animation-delay-200 { animation-delay: 0.2s; }
+.animation-delay-300 { animation-delay: 0.3s; }
+.animation-delay-400 { animation-delay: 0.4s; }

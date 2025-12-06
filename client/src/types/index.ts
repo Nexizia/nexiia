@@ -1,150 +1,163 @@
-// User types
-export interface User {
+// NexInsider Types
+
+export type CompetitorType = 'direct' | 'indirect' | 'emerging';
+export type AlertPriority = 'critical' | 'high' | 'medium';
+export type RecommendationPriority = 'immediate' | 'high' | 'medium';
+export type PresenceLevel = 'Forte' | 'Moyenne' | 'Émergente' | 'Faible';
+
+export interface Competitor {
   id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  avatar?: string;
-  bio?: string;
-  location?: string;
-  profession?: string;
-  birthDate?: string;
-  createdAt: string;
+  name: string;
+  flag: string;
+  country: string;
+  type: CompetitorType;
+  description: string;
+  funding: string;
+  valuation: string;
+  team: string;
+  presence: PresenceLevel;
+  partners: string;
+  website?: string;
 }
 
-export interface UserProfile {
-  id: string;
-  userId: string;
-  lifeGoals: string[];
-  challenges: string[];
-  values: string[];
-  interests: string[];
-  preferredLearningStyle: string;
-  dailyReflectionTime?: string;
-}
-
-export interface PhilosophicalAlignment {
-  id: string;
-  userId: string;
-  stoicism: number;
-  existentialism: number;
-  epicureanism: number;
-  buddhism: number;
-  humanism: number;
-  pragmatism: number;
-  primaryPhilosophy?: string;
-  secondaryPhilosophy?: string;
-  lastAssessmentDate: string;
-}
-
-// Learning types
-export interface LearningPath {
+export interface Alert {
   id: string;
   title: string;
   description: string;
-  philosophy: string;
-  difficulty: string;
-  estimatedDuration: number;
-  imageUrl?: string;
-  modules?: Module[];
-}
-
-export interface Module {
-  id: string;
-  pathId: string;
-  title: string;
-  description?: string;
-  content: string;
-  philosopherQuote?: string;
-  type: string;
-  order: number;
-  estimatedMinutes: number;
-}
-
-export interface LearningProgress {
-  id: string;
-  userId: string;
-  pathId: string;
-  currentModuleId?: string;
-  completedModules: string[];
-  progress: number;
-  lastAccessedAt: string;
-}
-
-// Community types
-export interface Post {
-  id: string;
-  userId: string;
-  user?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    avatar?: string;
-  };
-  title?: string;
-  content: string;
-  type: string;
+  priority: AlertPriority;
+  source: string;
+  timestamp: Date;
   tags: string[];
-  imageUrl?: string;
-  videoUrl?: string;
-  comments?: Comment[];
-  likes?: { userId: string }[];
-  createdAt: string;
-  updatedAt: string;
+  read?: boolean;
 }
 
-export interface Comment {
+export interface Recommendation {
   id: string;
-  postId: string;
-  userId: string;
-  user?: {
-    id: string;
-    firstName: string;
-    lastName: string;
-    avatar?: string;
-  };
-  content: string;
-  parentId?: string;
-  createdAt: string;
+  number: number;
+  title: string;
+  priority: RecommendationPriority;
+  context: string;
+  actions: string[];
+  budget?: string;
+  timeline?: string;
 }
 
-// Message types
-export interface Message {
-  id: string;
-  senderId: string;
-  recipientId: string;
-  content: string;
-  read: boolean;
-  readAt?: string;
-  createdAt: string;
-}
-
-// Challenge types
-export interface Challenge {
+export interface Risk {
   id: string;
   title: string;
   description: string;
-  type: string;
-  philosophy: string;
-  duration: number;
-  difficulty: string;
-  imageUrl?: string;
+  mitigation: string;
+  severity: 'high' | 'medium' | 'low';
 }
 
-// Auth types
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
+export interface AIAnalysis {
+  confidence: number;
+  lastUpdate: Date;
+  threats: string[];
+  neutral: string[];
+  opportunities: string[];
+  marketEvolution: {
+    technology: string[];
+    regulation: string[];
+    market: string[];
+    funding: string[];
+  };
 }
 
-export interface LoginCredentials {
-  email: string;
-  password: string;
+export interface NewsItem {
+  id: string;
+  title: string;
+  source: string;
+  date: Date;
+  type: 'positive' | 'negative' | 'neutral';
+  url?: string;
 }
 
-export interface SignupData {
-  email: string;
-  password: string;
-  firstName: string;
-  lastName: string;
+export interface KPI {
+  id: string;
+  label: string;
+  value: string;
+  change?: string;
+  changeType?: 'positive' | 'negative' | 'neutral';
+  icon?: string;
+}
+
+export interface SWOT {
+  strengths: string[];
+  weaknesses: string[];
+  opportunities: string[];
+  threats: string[];
+}
+
+export interface CompanyProfile {
+  name: string;
+  logo?: string;
+  description: string;
+  positioning: string;
+  targetMarket: string;
+  businessContext: string;
+  kpis: KPI[];
+  swot: SWOT;
+  strategicInsights: StrategicInsight[];
+}
+
+export interface StrategicInsight {
+  id: string;
+  title: string;
+  description: string;
+  type: 'opportunity' | 'risk' | 'trend' | 'action';
+}
+
+export interface WatchSource {
+  id: string;
+  name: string;
+  icon?: string;
+  enabled: boolean;
+  category: 'news' | 'social' | 'research' | 'financial';
+}
+
+export interface NotificationSettings {
+  email: boolean;
+  slack: boolean;
+  sms: boolean;
+  inApp: boolean;
+}
+
+export interface AISettings {
+  confidenceThreshold: number;
+  analysisFrequency: 'realtime' | 'hourly' | 'daily' | 'weekly';
+  alertSensitivity: 'high' | 'medium' | 'low';
+}
+
+export interface Integration {
+  id: string;
+  name: string;
+  icon?: string;
+  connected: boolean;
+  lastSync?: Date;
+}
+
+export interface Settings {
+  sources: WatchSource[];
+  watchedCompetitors: Competitor[];
+  ai: AISettings;
+  alertFrequency: string;
+  notifications: NotificationSettings;
+  integrations: Integration[];
+}
+
+export type TabId =
+  | 'profile'
+  | 'competitors'
+  | 'dataset'
+  | 'analysis'
+  | 'recommendations'
+  | 'alerts'
+  | 'settings';
+
+export interface Tab {
+  id: TabId;
+  label: string;
+  icon: string;
+  badge?: number;
 }

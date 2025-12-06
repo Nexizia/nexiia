@@ -12,58 +12,124 @@ export default {
     },
     extend: {
       colors: {
-        border: 'hsl(var(--border))',
-        input: 'hsl(var(--input))',
-        ring: 'hsl(var(--ring))',
-        background: 'hsl(var(--background))',
-        foreground: 'hsl(var(--foreground))',
+        // NexInsider primary blue
         primary: {
-          DEFAULT: 'hsl(var(--primary))',
-          foreground: 'hsl(var(--primary-foreground))',
+          DEFAULT: '#0000ff',
+          light: '#4d4dff',
+          bright: '#6b6bff',
+          dark: '#0000cc',
+          glow: 'rgba(0, 0, 255, 0.3)',
         },
+        // Background colors
+        bg: {
+          primary: '#0a0a0f',
+          secondary: '#101016',
+          card: '#14141c',
+          elevated: '#1a1a24',
+        },
+        // Status colors
+        success: {
+          DEFAULT: '#22c966',
+          light: '#34e87a',
+        },
+        warning: {
+          DEFAULT: '#f5a623',
+          light: '#ffbc42',
+        },
+        danger: {
+          DEFAULT: '#f54545',
+          light: '#ff6b6b',
+        },
+        purple: {
+          DEFAULT: '#9966ff',
+          light: '#b388ff',
+        },
+        // Text colors
+        text: {
+          primary: '#f8f8fc',
+          secondary: '#a8a8b8',
+          muted: '#707080',
+        },
+        // Shadcn compatibility
+        border: '#1a1a24',
+        input: '#1a1a24',
+        ring: '#0000ff',
+        background: '#0a0a0f',
+        foreground: '#f8f8fc',
         secondary: {
-          DEFAULT: 'hsl(var(--secondary))',
-          foreground: 'hsl(var(--secondary-foreground))',
+          DEFAULT: '#101016',
+          foreground: '#f8f8fc',
         },
         destructive: {
-          DEFAULT: 'hsl(var(--destructive))',
-          foreground: 'hsl(var(--destructive-foreground))',
+          DEFAULT: '#f54545',
+          foreground: '#f8f8fc',
         },
         muted: {
-          DEFAULT: 'hsl(var(--muted))',
-          foreground: 'hsl(var(--muted-foreground))',
+          DEFAULT: '#14141c',
+          foreground: '#a8a8b8',
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
-          foreground: 'hsl(var(--accent-foreground))',
+          DEFAULT: '#1a1a24',
+          foreground: '#f8f8fc',
         },
         popover: {
-          DEFAULT: 'hsl(var(--popover))',
-          foreground: 'hsl(var(--popover-foreground))',
+          DEFAULT: '#14141c',
+          foreground: '#f8f8fc',
         },
         card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))',
+          DEFAULT: '#14141c',
+          foreground: '#f8f8fc',
         },
+      },
+      fontFamily: {
+        sans: ['Nexa', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'Consolas', 'Monaco', 'monospace'],
       },
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        lg: '12px',
+        md: '8px',
+        sm: '4px',
+      },
+      boxShadow: {
+        'glow': '0 0 20px rgba(0, 0, 255, 0.3)',
+        'glow-sm': '0 0 10px rgba(0, 0, 255, 0.2)',
+        'glow-success': '0 0 15px rgba(34, 201, 102, 0.3)',
+        'glow-warning': '0 0 15px rgba(245, 166, 35, 0.3)',
+        'glow-danger': '0 0 15px rgba(245, 69, 69, 0.3)',
       },
       keyframes: {
-        'accordion-down': {
-          from: { height: 0 },
-          to: { height: 'var(--radix-accordion-content-height)' },
+        'fade-in': {
+          '0%': { opacity: '0', transform: 'translateY(10px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
-        'accordion-up': {
-          from: { height: 'var(--radix-accordion-content-height)' },
-          to: { height: 0 },
+        'slide-in': {
+          '0%': { opacity: '0', transform: 'translateX(-10px)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        'pulse-slow': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.5' },
+        },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: '0 0 10px rgba(0, 0, 255, 0.3)' },
+          '50%': { boxShadow: '0 0 25px rgba(0, 0, 255, 0.5)' },
         },
       },
       animation: {
-        'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out',
+        'fade-in': 'fade-in 0.3s ease-out',
+        'slide-in': 'slide-in 0.3s ease-out',
+        'pulse-slow': 'pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'glow-pulse': 'glow-pulse 2s ease-in-out infinite',
+      },
+      backgroundImage: {
+        'grid-pattern': `
+          linear-gradient(rgba(0, 0, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 0, 255, 0.03) 1px, transparent 1px)
+        `,
+        'gradient-radial': 'radial-gradient(ellipse at top, var(--tw-gradient-stops))',
+      },
+      backgroundSize: {
+        'grid': '60px 60px',
       },
     },
   },
